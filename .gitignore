@@ -1,0 +1,54 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Large data files (keep only scripts and small samples in data/sample*)
+data/raw/
+data/processed/
+*.parquet
+*.arrow
+*.zip
+*.tar.gz
+
+# Model checkpoints & weights (>100MB prohibited on GitHub)
+models/
+checkpoints/
+results/checkpoints/
+*.bin
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.h5
+
+# Logs & experiment tracking
+wandb/
+runs/
+lightning_logs/
+*.log
+
+# Secrets and environment variables
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Course brief docx (local reference only, optional to exclude)
+*.docx

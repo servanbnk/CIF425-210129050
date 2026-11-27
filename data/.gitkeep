@@ -1,0 +1,3 @@
+# Data directory
+# Scripts for downloading/preparing data and a small sample dataset (Checkpoint 2) will live here.
+# Raw and full processed datasets are excluded via .gitignore.
