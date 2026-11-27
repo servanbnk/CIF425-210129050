@@ -43,7 +43,7 @@ CIF425-210129050/
 Clone the repository, create a virtual environment, and install the pinned dependencies:
 
 ```bash
-git clone https://github.com/<your-github-username>/CIF425-210129050.git
+git clone https://github.com/servanbnk/CIF425-210129050.git
 cd CIF425-210129050
 
 # Create and activate virtual environment (Windows)
