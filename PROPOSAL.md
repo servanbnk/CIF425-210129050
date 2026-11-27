@@ -20,14 +20,15 @@ Simple keyword or punctuation heuristics (such as checking for exclamation marks
 To ensure rich linguistic coverage and rigorous evaluation, the project uses publicly available datasets for training/validation/in-domain testing, and a completely separate external dataset collected from different sources and time periods for out-of-distribution evaluation:
 
 1. **Primary Training & Adaptation Sources:**
-   - **Turkish News & Clickbait Headline Datasets (Hugging Face / Academic Open Repositories & Kaggle):** Publicly available Turkish news headline corpora containing labeled informative vs. clickbait/sensationalist headlines, adapted and merged with curated news headlines from Turkish news datasets (e.g., open-source Turkish news classification datasets under **CC BY 4.0 / MIT License**).
-   - **Data Preparation & Relabeling Pipeline:** Raw headlines and article leads will be cleaned, normalized (handling Turkish diacritics `ç, ğ, ı, ö, ş, ü`, HTML entities, and agency prefixes like `DHA`, `AA`), deduplicated using both exact and near-duplicate fuzzy matching to prevent train/test data leakage, and categorized into binary/multi-class credibility labels:
+   - **`batubayk/TR-News` (Hugging Face Hub — MIT License):** Public Turkish news dataset containing news articles, headlines (`title`), abstracts (`content`), sources, and topic tags across major Turkish news outlets.
+   - **Turkish Clickbait & Sensationalist Headline Collection + Weak-Supervision & Manual Verification:** We construct a balanced dataset (~4,000–6,000 Turkish headlines) by combining verified factual news headlines from `batubayk/TR-News` and `denizzhansahin/100K-Turkish-News` (CC BY 4.0) with clickbait/sensationalist headlines collected and curated from Turkish tabloid/entertainment portals and clickbait corpora, followed by manual verification and quality filtering.
+   - **Data Preparation & Relabeling Pipeline:** Raw headlines and article leads will be cleaned, normalized (handling Turkish diacritics `ç, ğ, ı, ö, ş, ü`, HTML entities, and agency prefixes like `DHA`, `AA`, `İHA`), deduplicated using both exact and near-duplicate fuzzy matching (Jaccard/character n-gram similarity) to prevent train/test data leakage, and categorized into binary credibility labels:
      - `0 - Informative / Factual Headline` (Objective summary of the news event)
      - `1 - Clickbait / Sensationalist & Misleading Headline` (Curiosity-gap, withheld information, exaggerated or deceptive framing)
 
 2. **External Test Dataset (Out-of-Distribution Evaluation):**
-   - A separate evaluation set of **200+ recent (2026) Turkish headlines** collected independently from distinct online outlets, digital tabloids, and verified fact-checking platforms (*Teyit.org* / *Doğruluk Payı* summaries and independent regional portals) not present in the training distribution.
-   - All collected samples will be strictly anonymized in compliance with **KVKK** (removing personal private names, social media handles, or contact details).
+   - A separate evaluation set of **200+ recent (2026) Turkish headlines** collected independently from distinct online outlets, digital tabloids, and verified fact-checking platforms (*Teyit.org* / *Doğruluk Payı* claim headlines and independent regional portals) not present in the training distribution.
+   - All collected samples will be strictly anonymized in compliance with **KVKK** (removing personal private names, phone numbers, social media handles, or contact details).
 
 ## 5. Planned Model and Training Approach
 - **Model Architecture:** **Encoder-only Transformer** — specifically **`dbmdz/bert-base-turkish-cased`** (BERTurk) and/or **`dbmdz/distilbert-base-turkish-cased`** (DistilBERTurk).
