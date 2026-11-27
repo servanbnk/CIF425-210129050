@@ -15,7 +15,7 @@ ClickGuard-TR is an end-to-end NLP application built for **CIF425** that detects
 ## Repository Structure
 
 ```text
-CIF425-<student_number>/
+CIF425-210129050/
 ├── README.md          # Installation, data preparation, training, evaluation, and app guide
 ├── PROPOSAL.md        # Checkpoint 1 project proposal
 ├── requirements.txt   # Pinned Python package versions
@@ -43,8 +43,8 @@ CIF425-<student_number>/
 Clone the repository, create a virtual environment, and install the pinned dependencies:
 
 ```bash
-git clone https://github.com/<your-github-username>/CIF425-<student_number>.git
-cd CIF425-<student_number>
+git clone https://github.com/<your-github-username>/CIF425-210129050.git
+cd CIF425-210129050
 
 # Create and activate virtual environment (Windows)
 python -m venv .venv

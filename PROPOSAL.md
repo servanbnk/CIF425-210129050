@@ -1,5 +1,8 @@
 # CIF425 Term Project Proposal (Checkpoint 1)
 
+**Student Number:** `210129050`  
+**Repository:** `CIF425-210129050`
+
 ## 1. Project Title
 **ClickGuard-TR: End-to-End Turkish Clickbait and Misleading News Headline Detector**
 
