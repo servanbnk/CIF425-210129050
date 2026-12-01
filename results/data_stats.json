@@ -1,0 +1,378 @@
+{
+  "dataset_name": "ClickbaitTR (Turkish News Headlines)",
+  "dataset_url": "https://github.com/clickbaittr/turkish-clickbait-dataset",
+  "license": "CC-BY-SA-4.0",
+  "random_seed": 42,
+  "near_duplicate_jaccard_threshold": 0.85,
+  "source_raw_info": {
+    "diken": {
+      "filename": "diken_non-clickbait.csv",
+      "label": 0,
+      "label_name": "informative",
+      "raw_rows": 10936,
+      "null_text_rows": 0,
+      "valid_text_rows": 10936,
+      "raw_artifacts": {
+        "has_url_ratio": 0.6094,
+        "has_curly_apostrophe_ratio": 0.6644,
+        "has_mention_ratio": 0.0212,
+        "has_hashtag_ratio": 0.002,
+        "has_rt_prefix_ratio": 0.0,
+        "ends_with_ellipsis_ratio": 0.6031
+      }
+    },
+    "evrensel": {
+      "filename": "evrensel_non-clickbait.csv",
+      "label": 0,
+      "label_name": "informative",
+      "raw_rows": 19861,
+      "null_text_rows": 6768,
+      "valid_text_rows": 13093,
+      "raw_artifacts": {
+        "has_url_ratio": 0.9936,
+        "has_curly_apostrophe_ratio": 0.1928,
+        "has_mention_ratio": 0.0935,
+        "has_hashtag_ratio": 0.0681,
+        "has_rt_prefix_ratio": 0.0079,
+        "ends_with_ellipsis_ratio": 0.0057
+      }
+    },
+    "limon": {
+      "filename": "limon_clickbait.csv",
+      "label": 1,
+      "label_name": "clickbait",
+      "raw_rows": 22133,
+      "null_text_rows": 0,
+      "valid_text_rows": 22133,
+      "raw_artifacts": {
+        "has_url_ratio": 0.9789,
+        "has_curly_apostrophe_ratio": 0.0564,
+        "has_mention_ratio": 0.0276,
+        "has_hashtag_ratio": 0.073,
+        "has_rt_prefix_ratio": 0.0,
+        "ends_with_ellipsis_ratio": 0.0
+      }
+    },
+    "spoiler": {
+      "filename": "spoiler_clickbait.csv",
+      "label": 1,
+      "label_name": "clickbait",
+      "raw_rows": 1898,
+      "null_text_rows": 0,
+      "valid_text_rows": 1898,
+      "raw_artifacts": {
+        "has_url_ratio": 0.9062,
+        "has_curly_apostrophe_ratio": 0.0469,
+        "has_mention_ratio": 0.0,
+        "has_hashtag_ratio": 0.0796,
+        "has_rt_prefix_ratio": 0.0,
+        "ends_with_ellipsis_ratio": 0.2719
+      }
+    }
+  },
+  "pipeline_stages": [
+    {
+      "stage": "0. Raw combined CSVs",
+      "remaining": 54828,
+      "removed": 0,
+      "notes": "4 ClickbaitTR files (diken, evrensel, limon, spoiler)"
+    },
+    {
+      "stage": "1. Drop missing/null text",
+      "remaining": 48060,
+      "removed": 6768,
+      "notes": "All 6,768 missing rows came from blank trailing lines in evrensel_non-clickbait.csv"
+    },
+    {
+      "stage": "2. Drop conversational Twitter @replies",
+      "remaining": 47626,
+      "removed": 434,
+      "notes": "Removed direct follower replies (421 in limon, 13 in evrensel) that are not news headlines"
+    },
+    {
+      "stage": "3. Clean & filter short/noisy (<15 chars or <3 words)",
+      "remaining": 47369,
+      "removed": 257,
+      "notes": "Removed URL-only tweets, fragments, and non-headline stubs"
+    },
+    {
+      "stage": "4. Remove cross-class label conflicts",
+      "remaining": 47340,
+      "removed": 29,
+      "notes": "Dropped ambiguous headlines appearing in both clickbait and non-clickbait sources"
+    },
+    {
+      "stage": "5. Exact deduplication (Turkish-aware canonical key)",
+      "remaining": 42874,
+      "removed": 4466,
+      "notes": "Case/punctuation-insensitive Turkish matching (İ->i, I->ı)"
+    },
+    {
+      "stage": "6. Near-duplicate removal (Jaccard >= 0.85)",
+      "remaining": 42231,
+      "removed": 643,
+      "notes": "Prevents re-shared / slightly edited variants from leaking across splits"
+    }
+  ],
+  "post_cleaning_artifacts": {
+    "has_url_ratio": 0.0,
+    "has_curly_apostrophe_ratio": 0.0,
+    "has_mention_ratio": 0.0,
+    "has_hashtag_ratio": 0.0,
+    "has_rt_prefix_ratio": 0.0,
+    "ends_with_ellipsis_ratio": 0.0269
+  },
+  "overall_cleaned": {
+    "total": 42231,
+    "informative": 19594,
+    "clickbait": 22637,
+    "clickbait_ratio": 0.536,
+    "by_source": {
+      "diken": 7216,
+      "evrensel": 12378,
+      "limon": 20890,
+      "spoiler": 1747
+    }
+  },
+  "splits": {
+    "train": {
+      "total": 33785,
+      "informative": 15675,
+      "clickbait": 18110,
+      "clickbait_ratio": 0.536,
+      "by_source": {
+        "diken": 5773,
+        "evrensel": 9902,
+        "limon": 16712,
+        "spoiler": 1398
+      }
+    },
+    "val": {
+      "total": 4224,
+      "informative": 1960,
+      "clickbait": 2264,
+      "clickbait_ratio": 0.536,
+      "by_source": {
+        "diken": 722,
+        "evrensel": 1238,
+        "limon": 2089,
+        "spoiler": 175
+      }
+    },
+    "test": {
+      "total": 4222,
+      "informative": 1959,
+      "clickbait": 2263,
+      "clickbait_ratio": 0.536,
+      "by_source": {
+        "diken": 721,
+        "evrensel": 1238,
+        "limon": 2089,
+        "spoiler": 174
+      }
+    }
+  },
+  "length_stats": {
+    "All Cleaned": {
+      "char_min": 15,
+      "char_mean": 61.31,
+      "char_median": 58.0,
+      "char_p95": 100.0,
+      "char_max": 281,
+      "word_min": 3,
+      "word_mean": 8.18,
+      "word_median": 8.0,
+      "word_p95": 14.0,
+      "word_max": 39
+    },
+    "Informative (0)": {
+      "char_min": 17,
+      "char_mean": 71.2,
+      "char_median": 70.0,
+      "char_p95": 115.0,
+      "char_max": 281,
+      "word_min": 3,
+      "word_mean": 9.36,
+      "word_median": 9.0,
+      "word_p95": 15.0,
+      "word_max": 39
+    },
+    "Clickbait (1)": {
+      "char_min": 15,
+      "char_mean": 52.75,
+      "char_median": 50.0,
+      "char_p95": 90.0,
+      "char_max": 254,
+      "word_min": 3,
+      "word_mean": 7.16,
+      "word_median": 7.0,
+      "word_p95": 12.0,
+      "word_max": 30
+    }
+  },
+  "leakage_check": {
+    "train_val_overlap": 0,
+    "train_test_overlap": 0,
+    "val_test_overlap": 0
+  },
+  "sample_file": {
+    "path": "data/sample_headlines.csv",
+    "rows": 200,
+    "informative": 100,
+    "clickbait": 100
+  },
+  "before_after_examples": [
+    {
+      "case": "Curly quotes + Diken URL truncation ellipsis",
+      "source": "diken",
+      "label": 0,
+      "label_name": "informative",
+      "raw": "CHP’den ‘FETÖ’nün seçmen ayağı’nı soran Bahçeli’ye: Gidicisiniz http://www.diken.com.tr/chpden-fetonun-secmen-ayagini-soran-bahceliye-gidicisiniz/ …",
+      "cleaned": "CHP'den 'FETÖ'nün seçmen ayağı'nı soran Bahçeli'ye: Gidicisiniz",
+      "steps": [
+        {
+          "step": "raw",
+          "text": "CHP’den ‘FETÖ’nün seçmen ayağı’nı soran Bahçeli’ye: Gidicisiniz http://www.diken.com.tr/chpden-fetonun-secmen-ayagini-soran-bahceliye-gidicisiniz/ …"
+        },
+        {
+          "step": "html_and_unicode_nfc",
+          "text": "CHP’den ‘FETÖ’nün seçmen ayağı’nı soran Bahçeli’ye: Gidicisiniz http://www.diken.com.tr/chpden-fetonun-secmen-ayagini-soran-bahceliye-gidicisiniz/ …"
+        },
+        {
+          "step": "quote_and_typography_norm",
+          "text": "CHP'den 'FETÖ'nün seçmen ayağı'nı soran Bahçeli'ye: Gidicisiniz http://www.diken.com.tr/chpden-fetonun-secmen-ayagini-soran-bahceliye-gidicisiniz/ …"
+        },
+        {
+          "step": "url_and_rt_removal",
+          "text": "CHP'den 'FETÖ'nün seçmen ayağı'nı soran Bahçeli'ye: Gidicisiniz"
+        },
+        {
+          "step": "kvkk_pii_and_hashtag_clean",
+          "text": "CHP'den 'FETÖ'nün seçmen ayağı'nı soran Bahçeli'ye: Gidicisiniz"
+        },
+        {
+          "step": "boundary_and_whitespace_clean",
+          "text": "CHP'den 'FETÖ'nün seçmen ayağı'nı soran Bahçeli'ye: Gidicisiniz"
+        },
+        {
+          "step": "canonical_dedup_key",
+          "text": "chp den fetö nün seçmen ayağı nı soran bahçeli ye gidicisiniz"
+        }
+      ]
+    },
+    {
+      "case": "Retweet prefix + @mention (KVKK) + truncated https…",
+      "source": "evrensel",
+      "label": 0,
+      "label_name": "informative",
+      "raw": "RT @evrenselgzt: HDP’yi sosyal medyada takip eden öğrencilere 5 yıl hapis istemiyle dava açıldı\nhttps://t.co/m1kfLb2iLl",
+      "cleaned": "HDP'yi sosyal medyada takip eden öğrencilere 5 yıl hapis istemiyle dava açıldı",
+      "steps": [
+        {
+          "step": "raw",
+          "text": "RT @evrenselgzt: HDP’yi sosyal medyada takip eden öğrencilere 5 yıl hapis istemiyle dava açıldı\nhttps://t.co/m1kfLb2iLl"
+        },
+        {
+          "step": "html_and_unicode_nfc",
+          "text": "RT @evrenselgzt: HDP’yi sosyal medyada takip eden öğrencilere 5 yıl hapis istemiyle dava açıldı\nhttps://t.co/m1kfLb2iLl"
+        },
+        {
+          "step": "quote_and_typography_norm",
+          "text": "RT @evrenselgzt: HDP'yi sosyal medyada takip eden öğrencilere 5 yıl hapis istemiyle dava açıldı\nhttps://t.co/m1kfLb2iLl"
+        },
+        {
+          "step": "url_and_rt_removal",
+          "text": "HDP'yi sosyal medyada takip eden öğrencilere 5 yıl hapis istemiyle dava açıldı"
+        },
+        {
+          "step": "kvkk_pii_and_hashtag_clean",
+          "text": "HDP'yi sosyal medyada takip eden öğrencilere 5 yıl hapis istemiyle dava açıldı"
+        },
+        {
+          "step": "boundary_and_whitespace_clean",
+          "text": "HDP'yi sosyal medyada takip eden öğrencilere 5 yıl hapis istemiyle dava açıldı"
+        },
+        {
+          "step": "canonical_dedup_key",
+          "text": "hdp yi sosyal medyada takip eden öğrencilere 5 yıl hapis istemiyle dava açıldı"
+        }
+      ]
+    },
+    {
+      "case": "Hashtags + multiple Twitter short URLs",
+      "source": "limon",
+      "label": 1,
+      "label_name": "clickbait",
+      "raw": "#Türkiyeyleİlgili ABD Elçiliği Şişli Ağaoğlu Sokak ve Mecidiyeköy bölgesi için #terör uyarısı yaptı. https://t.co/EnZl6AbRHM",
+      "cleaned": "Türkiyeyleİlgili ABD Elçiliği Şişli Ağaoğlu Sokak ve Mecidiyeköy bölgesi için terör uyarısı yaptı.",
+      "steps": [
+        {
+          "step": "raw",
+          "text": "#Türkiyeyleİlgili ABD Elçiliği Şişli Ağaoğlu Sokak ve Mecidiyeköy bölgesi için #terör uyarısı yaptı. https://t.co/EnZl6AbRHM"
+        },
+        {
+          "step": "html_and_unicode_nfc",
+          "text": "#Türkiyeyleİlgili ABD Elçiliği Şişli Ağaoğlu Sokak ve Mecidiyeköy bölgesi için #terör uyarısı yaptı. https://t.co/EnZl6AbRHM"
+        },
+        {
+          "step": "quote_and_typography_norm",
+          "text": "#Türkiyeyleİlgili ABD Elçiliği Şişli Ağaoğlu Sokak ve Mecidiyeköy bölgesi için #terör uyarısı yaptı. https://t.co/EnZl6AbRHM"
+        },
+        {
+          "step": "url_and_rt_removal",
+          "text": "#Türkiyeyleİlgili ABD Elçiliği Şişli Ağaoğlu Sokak ve Mecidiyeköy bölgesi için #terör uyarısı yaptı."
+        },
+        {
+          "step": "kvkk_pii_and_hashtag_clean",
+          "text": "Türkiyeyleİlgili ABD Elçiliği Şişli Ağaoğlu Sokak ve Mecidiyeköy bölgesi için terör uyarısı yaptı."
+        },
+        {
+          "step": "boundary_and_whitespace_clean",
+          "text": "Türkiyeyleİlgili ABD Elçiliği Şişli Ağaoğlu Sokak ve Mecidiyeköy bölgesi için terör uyarısı yaptı."
+        },
+        {
+          "step": "canonical_dedup_key",
+          "text": "türkiyeyleilgili abd elçiliği şişli ağaoğlu sokak ve mecidiyeköy bölgesi için terör uyarısı yaptı"
+        }
+      ]
+    },
+    {
+      "case": "Wrapping quotes + trailing dash + short URL",
+      "source": "spoiler",
+      "label": 1,
+      "label_name": "clickbait",
+      "raw": "Başbakan, bedelli askerliğe ilişkin açıklamada bulundu - http://www.ekomonitor.com.tr/manset/basbakan-bedelli-askerlige-iliskin-aciklamada-bulundu/ … ",
+      "cleaned": "Başbakan, bedelli askerliğe ilişkin açıklamada bulundu",
+      "steps": [
+        {
+          "step": "raw",
+          "text": "Başbakan, bedelli askerliğe ilişkin açıklamada bulundu - http://www.ekomonitor.com.tr/manset/basbakan-bedelli-askerlige-iliskin-aciklamada-bulundu/ … "
+        },
+        {
+          "step": "html_and_unicode_nfc",
+          "text": "Başbakan, bedelli askerliğe ilişkin açıklamada bulundu - http://www.ekomonitor.com.tr/manset/basbakan-bedelli-askerlige-iliskin-aciklamada-bulundu/ … "
+        },
+        {
+          "step": "quote_and_typography_norm",
+          "text": "Başbakan, bedelli askerliğe ilişkin açıklamada bulundu - http://www.ekomonitor.com.tr/manset/basbakan-bedelli-askerlige-iliskin-aciklamada-bulundu/ … "
+        },
+        {
+          "step": "url_and_rt_removal",
+          "text": "Başbakan, bedelli askerliğe ilişkin açıklamada bulundu -"
+        },
+        {
+          "step": "kvkk_pii_and_hashtag_clean",
+          "text": "Başbakan, bedelli askerliğe ilişkin açıklamada bulundu -"
+        },
+        {
+          "step": "boundary_and_whitespace_clean",
+          "text": "Başbakan, bedelli askerliğe ilişkin açıklamada bulundu"
+        },
+        {
+          "step": "canonical_dedup_key",
+          "text": "başbakan bedelli askerliğe ilişkin açıklamada bulundu"
+        }
+      ]
+    }
+  ]
+}
