@@ -88,27 +88,27 @@ pip install -r requirements.txt
    python src/baseline.py --data_dir data/processed --results_dir results --seed 42
    ```
 
-2. **Fine-tune DistilBERTurk (`dbmdz/distilbert-base-turkish-cased`)** (reproduces Checkpoint 3 metrics using fixed seed `42`):
+2. **Fine-tune DistilBERTurk (`dbmdz/distilbert-base-turkish-cased`) on all 33,785 training headlines** (reproduces Checkpoint 3 metrics using fixed seed `42`):
    ```bash
    python src/train.py \
      --model_name dbmdz/distilbert-base-turkish-cased \
      --data_dir data/processed \
      --model_out_dir models/clickguard_model \
      --results_dir results \
-     --epochs 3 \
+     --epochs 2 \
      --batch_size 64 \
      --eval_batch_size 128 \
      --lr 5e-5 \
      --max_length 48 \
      --unfreeze_last_n 2 \
-     --max_train_samples 10000 \
+     --cpu_threads 6 \
      --seed 42
    ```
-   *(To run full end-to-end fine-tuning on all 33,785 training rows on a Google Colab T4 GPU, pass `--unfreeze_last_n -1` and omit `--max_train_samples`; see [`notebooks/02_train_and_evaluate.ipynb`](notebooks/02_train_and_evaluate.ipynb).)*
+   *(To run full end-to-end 6-layer fine-tuning on a Google Colab T4 GPU, pass `--unfreeze_last_n -1`; see [`notebooks/02_train_and_evaluate.ipynb`](notebooks/02_train_and_evaluate.ipynb).)*
 
 - **Random Seed:** `42`
 - **Trainable Parameters:** `14,767,874 / 68,090,114` (21.7% — top 2 transformer blocks + `pre_classifier` + `classifier` head)
-- **Observed Training Time:** `993.3s` (`16.6 min` across 3 epochs on Intel Core i7-1280P CPU, 6 P-core threads)
+- **Observed Training Time:** `1,764.0s` (`29.4 min` across 2 epochs over all 33,785 training headlines on Intel Core i7-1280P CPU, 6 P-core threads)
 
 ---
 
@@ -133,7 +133,7 @@ python src/evaluate.py --model_path models/clickguard_model --test_file data/pro
 
 ## 7. Running the Application
 
-Start the web interface with a single command (runs on CPU; inference latency measured at `33.8 ms / headline`):
+Start the web interface with a single command (runs on CPU; inference latency measured at `15.19 ms / headline`):
 
 ```bash
 python app/app.py
@@ -150,10 +150,10 @@ Then open `http://127.0.0.1:7860` in your browser.
 | Model | Split / Dataset | Accuracy | Macro Precision | Macro Recall | Macro F1 | ROC-AUC |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | TF-IDF (1–2 grams) + Logistic Regression (Baseline) | In-Domain Test (`n=4,222`) | `0.8657` | `0.8648` | `0.8661` | `0.8653` | `0.9449` |
-| Fine-Tuned DistilBERTurk (`distilbert-base-turkish-cased`) | In-Domain Test (`n=4,222`) | **`0.9147`** | **`0.9140`** | **`0.9149`** | **`0.9144`** | **`0.9739`** |
+| Fine-Tuned DistilBERTurk (`distilbert-base-turkish-cased`) | In-Domain Test (`n=4,222`) | **`0.9294`** | **`0.9298`** | **`0.9283`** | **`0.9289`** | **`0.9810`** |
 | Fine-Tuned DistilBERTurk (`distilbert-base-turkish-cased`) | External Test Set (2026) | *TBD (Final)* | *TBD* | *TBD* | *TBD* | *TBD* |
 
-- **Gain over Baseline:** **`+0.0491` (+4.91 pts) Macro-F1** and **`+0.0290` ROC-AUC**.
+- **Gain over Baseline:** **`+0.0636` (+6.36 pts) Macro-F1** and **`+0.0361` ROC-AUC**.
 - Detailed training curves, confusion matrices, and error analysis are stored in [`results/error_analysis.md`](results/error_analysis.md) and `results/figures/`.
 
 ---

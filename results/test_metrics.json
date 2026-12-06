@@ -1,36 +1,36 @@
 {
   "model_path": "models/clickguard_model",
   "test_file": "data/processed/test.csv",
-  "inference_time_seconds": 145.68,
-  "ms_per_headline": 34.5,
+  "inference_time_seconds": 64.15,
+  "ms_per_headline": 15.19,
   "test_metrics": {
-    "accuracy": 0.9147,
-    "macro_precision": 0.914,
-    "macro_recall": 0.9149,
-    "macro_f1": 0.9144,
-    "roc_auc": 0.9739,
-    "pr_auc": 0.9768,
+    "accuracy": 0.9294,
+    "macro_precision": 0.9298,
+    "macro_recall": 0.9283,
+    "macro_f1": 0.9289,
+    "roc_auc": 0.981,
+    "pr_auc": 0.9836,
     "confusion_matrix": [
       [
-        1798,
-        161
+        1788,
+        171
       ],
       [
-        199,
-        2064
+        127,
+        2136
       ]
     ],
     "per_class": {
       "informative": {
-        "precision": 0.9004,
-        "recall": 0.9178,
-        "f1": 0.909,
+        "precision": 0.9337,
+        "recall": 0.9127,
+        "f1": 0.9231,
         "support": 1959
       },
       "clickbait": {
-        "precision": 0.9276,
-        "recall": 0.9121,
-        "f1": 0.9198,
+        "precision": 0.9259,
+        "recall": 0.9439,
+        "f1": 0.9348,
         "support": 2263
       }
     }
@@ -44,23 +44,23 @@
     "evrensel": {
       "count": 1238,
       "true_label": 0,
-      "accuracy": 0.9087
+      "accuracy": 0.9006
     },
     "limon": {
       "count": 2089,
       "true_label": 1,
-      "accuracy": 0.9119
+      "accuracy": 0.944
     },
     "spoiler": {
       "count": 174,
       "true_label": 1,
-      "accuracy": 0.9138
+      "accuracy": 0.9425
     }
   },
   "error_summary": {
-    "total_errors": 360,
-    "error_rate": 0.0853,
-    "false_positives": 161,
-    "false_negatives": 199
+    "total_errors": 298,
+    "error_rate": 0.0706,
+    "false_positives": 171,
+    "false_negatives": 127
   }
 }
