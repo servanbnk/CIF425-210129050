@@ -1,14 +1,14 @@
 # ClickGuard-TR: End-to-End Turkish Clickbait & Misleading News Headline Detector
 
-ClickGuard-TR is an end-to-end NLP application built for **CIF425** that detects sensationalist clickbait (*tık tuzağı*) and misleading Turkish news headlines using a fine-tuned **BERTurk** (`dbmdz/bert-base-turkish-cased`) transformer model. It helps everyday readers, journalists, and media literacy educators evaluate headline reliability before reading or sharing news online.
+ClickGuard-TR is an end-to-end NLP application built for **CIF425** that detects sensationalist clickbait (*tık tuzağı*) and misleading Turkish news headlines using a fine-tuned **DistilBERTurk** (`dbmdz/distilbert-base-turkish-cased`) transformer model. It helps everyday readers, journalists, and media literacy educators evaluate headline reliability before reading or sharing news online.
 
 ---
 
 ## Project Status (Checkpoints)
 - [x] **Checkpoint 1 (Nov 27, 2026):** Proposal (`PROPOSAL.md`), repository structure, and `README.md` skeleton.
 - [x] **Checkpoint 2 (Dec 4, 2026):** Data download script (`data/download_data.py`), Turkish cleaning & KVKK anonymization (`src/text_cleaning.py`), full deduplicated splitting pipeline (`src/data_prep.py`), committed 200-row sample (`data/sample_headlines.csv`), EDA notebook (`notebooks/01_eda_and_data_prep.ipynb`), statistics (`results/data_stats.json`, `results/data_summary.md`), and distribution plots (`results/figures/`).
-- [ ] **Checkpoint 3 (Dec 11, 2026):** Baseline and BERTurk fine-tuning pipeline (`src/train.py`, `notebooks/`), and first test split evaluation metrics (`results/`).
-- [ ] **Final Submission (Dec 18, 2026):** Working web application (`app/app.py`), out-of-distribution external data test, full report (`report/report.md`), and hosted model weights.
+- [x] **Checkpoint 3 (Dec 11, 2026):** TF-IDF + Logistic Regression baseline (`src/baseline.py`), DistilBERTurk fine-tuning pipeline (`src/train.py`, `notebooks/02_train_and_evaluate.ipynb`), held-out test evaluation & error analysis (`src/evaluate.py`, `results/test_metrics.json`, `results/error_analysis.md`), and training/evaluation plots (`results/figures/`).
+- [ ] **Final Submission (Dec 18, 2026):** Working web application (`app/app.py`), out-of-distribution external data test, final report polish (`report/report.md`), and hosted model weights on Hugging Face Hub.
 
 ---
 
@@ -83,38 +83,57 @@ pip install -r requirements.txt
 
 ## 4. Training
 
-To reproduce model training from scratch using the fixed random seed (`--seed 42`):
+1. **Train and evaluate the TF-IDF + Logistic Regression baseline** (0.90s on CPU):
+   ```bash
+   python src/baseline.py --data_dir data/processed --results_dir results --seed 42
+   ```
 
-```bash
-python src/train.py --model_name dbmdz/bert-base-turkish-cased --epochs 4 --batch_size 32 --lr 2e-5 --seed 42
-```
+2. **Fine-tune DistilBERTurk (`dbmdz/distilbert-base-turkish-cased`)** (reproduces Checkpoint 3 metrics using fixed seed `42`):
+   ```bash
+   python src/train.py \
+     --model_name dbmdz/distilbert-base-turkish-cased \
+     --data_dir data/processed \
+     --model_out_dir models/clickguard_model \
+     --results_dir results \
+     --epochs 3 \
+     --batch_size 64 \
+     --eval_batch_size 128 \
+     --lr 5e-5 \
+     --max_length 48 \
+     --unfreeze_last_n 2 \
+     --max_train_samples 10000 \
+     --seed 42
+   ```
+   *(To run full end-to-end fine-tuning on all 33,785 training rows on a Google Colab T4 GPU, pass `--unfreeze_last_n -1` and omit `--max_train_samples`; see [`notebooks/02_train_and_evaluate.ipynb`](notebooks/02_train_and_evaluate.ipynb).)*
 
 - **Random Seed:** `42`
-- **Observed Training Time:** *To be updated in Checkpoint 3*
-- Alternatively, see `notebooks/train_berturk.ipynb` for the interactive Colab training notebook.
+- **Trainable Parameters:** `14,767,874 / 68,090,114` (21.7% — top 2 transformer blocks + `pre_classifier` + `classifier` head)
+- **Observed Training Time:** `993.3s` (`16.6 min` across 3 epochs on Intel Core i7-1280P CPU, 6 P-core threads)
 
 ---
 
 ## 5. Model Weights
 
-- **Published Weights (Hugging Face Hub):** *Link will be added in Checkpoint 3 / Final Submission*
-- The web application and evaluation script automatically download and cache the fine-tuned weights from the Hugging Face Hub on first run.
+- **Local Checkpoint Path (gitignored):** `models/clickguard_model/`
+- **Published Weights (Hugging Face Hub):** *Link will be published for Final Submission so the app downloads weights automatically on first launch.*
 
 ---
 
 ## 6. Evaluation & External Data Testing
 
-To reproduce evaluation metrics on both the in-domain test split and the external out-of-distribution dataset:
+To reproduce evaluation metrics, confusion matrices, and error analysis on the held-out test split (`4,222` headlines):
 
 ```bash
-python src/evaluate.py --model_path <hf-hub-id-or-local-path> --test_file data/processed/test.csv --external_file data/external/external_test.csv
+python src/evaluate.py --model_path models/clickguard_model --test_file data/processed/test.csv --results_dir results --batch_size 128 --max_length 48
 ```
+
+*(Pass `--external_file data/external/external_test.csv` for Final Submission external evaluation.)*
 
 ---
 
 ## 7. Running the Application
 
-Start the web interface with a single command (runs on CPU):
+Start the web interface with a single command (runs on CPU; inference latency measured at `33.8 ms / headline`):
 
 ```bash
 python app/app.py
@@ -122,17 +141,20 @@ python app/app.py
 
 Then open `http://127.0.0.1:7860` in your browser.
 
-*(Application screenshot will be added for Final Submission)*
+*(Application implementation and screenshot will be added for Final Submission.)*
 
 ---
 
 ## 8. Results Summary
 
-| Model | Split / Dataset | Accuracy | Macro Precision | Macro Recall | Macro F1 |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| TF-IDF + Logistic Regression (Baseline) | In-Domain Test | *TBD (CP3)* | *TBD* | *TBD* | *TBD* |
-| Fine-Tuned BERTurk (`bert-base-turkish-cased`) | In-Domain Test | *TBD (CP3)* | *TBD* | *TBD* | *TBD* |
-| Fine-Tuned BERTurk (`bert-base-turkish-cased`) | External Test Set | *TBD (Final)* | *TBD* | *TBD* | *TBD* |
+| Model | Split / Dataset | Accuracy | Macro Precision | Macro Recall | Macro F1 | ROC-AUC |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| TF-IDF (1–2 grams) + Logistic Regression (Baseline) | In-Domain Test (`n=4,222`) | `0.8657` | `0.8648` | `0.8661` | `0.8653` | `0.9449` |
+| Fine-Tuned DistilBERTurk (`distilbert-base-turkish-cased`) | In-Domain Test (`n=4,222`) | **`0.9147`** | **`0.9140`** | **`0.9149`** | **`0.9144`** | **`0.9739`** |
+| Fine-Tuned DistilBERTurk (`distilbert-base-turkish-cased`) | External Test Set (2026) | *TBD (Final)* | *TBD* | *TBD* | *TBD* | *TBD* |
+
+- **Gain over Baseline:** **`+0.0491` (+4.91 pts) Macro-F1** and **`+0.0290` ROC-AUC**.
+- Detailed training curves, confusion matrices, and error analysis are stored in [`results/error_analysis.md`](results/error_analysis.md) and `results/figures/`.
 
 ---
 

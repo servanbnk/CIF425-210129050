@@ -1,0 +1,25 @@
+text,label,label_name,source,pred_label,clickbait_prob,is_error
+'Süper Ay Tutulması' böyle görüntülendi,0,informative,evrensel,1,0.9955,True
+Selin vurduğu Ordu'da son durum...,0,informative,diken,1,0.9954,True
+Arda Turan'a FIFA'dan kötü haber,0,informative,evrensel,1,0.9953,True
+'Game of Thrones'un senaristinden şaşırtan paylaşım,0,informative,diken,1,0.9947,True
+İstanbul Yeni Havalimanı'nın ulaşım hatları ve ücretleri belli oldu,0,informative,evrensel,1,0.9942,True
+Erdoğan'dan koalisyonla ilgili açıklama,0,informative,evrensel,1,0.9939,True
+Başbakan yardımcılarının görev dağılımı belli oldu,0,informative,evrensel,1,0.9937,True
+İade edildi! Türkiye'den giden 19 ton elma Rusya'ya sokulmadı,0,informative,diken,1,0.9923,True
+Barcelonalı Arda Turan ilk pozunu verdi,0,informative,evrensel,1,0.9913,True
+Belediye kirlettiği yere uyarı levhası astı!,0,informative,evrensel,1,0.9908,True
+'The Crown'un 'Prenses Diana'sı belli oldu: Emma Corrin,0,informative,diken,1,0.99,True
+Nerden Geldik Buraya,0,informative,evrensel,1,0.9891,True
+İsmail Saymaz: Dört parti seçim ittifakı için anlaştı; iki isim üzerinde duruluyor,1,clickbait,limon,0,0.0084,True
+Sibel Turnagöl: Hizmetçim beni dövüyor,1,clickbait,limon,0,0.0091,True
+Bakan Faruk Özlü: Antarktika'da hak iddia ediyoruz,1,clickbait,limon,0,0.011,True
+Yayladağı kırsalına top mermisi atıldı,1,clickbait,limon,0,0.013,True
+Uludüz: Sabah erken saatte spor yapmak çok yanlış,1,clickbait,limon,0,0.0138,True
+"Sarphan Uzunoğlu P24Blog'da yazdı- Clickbait rejimi 2: Okur ve gazeteciler alternatifsiz mi, nasıl direnebiliriz?…",1,clickbait,limon,0,0.0144,True
+Ülkeleri yasta: Görevdeki başbakanları hayatını kaybetti,1,clickbait,limon,0,0.0167,True
+Gazeteci Sabahattin Önkibar'a saldırı: Hastaneye kaldırıldı,1,clickbait,limon,0,0.0169,True
+Yeşilçam'ın usta oyuncusu yaşamını yitirdi,1,clickbait,limon,0,0.0176,True
+"Demirtaş'tan 'yeni parti' yorumu: İleri demokrasinin adresi olmayacaklar, ancak faşizmi…",1,clickbait,limon,0,0.0183,True
+Milli Eğitim Bakanı Selçuk: Mart ayında ilan edeceğiz,1,clickbait,limon,0,0.0193,True
+ABD vize muafiyetini daralttı: 8 ülkeye giriş-çıkış yapanların ABD'ye gitmesi zorlaşacak,1,clickbait,limon,0,0.0193,True

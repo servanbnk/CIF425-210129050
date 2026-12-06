@@ -1,0 +1,228 @@
+{
+  "model": "TF-IDF (1-2 grams) + Logistic Regression",
+  "config": {
+    "max_features": 25000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 3,
+    "sublinear_tf": true,
+    "C": 2.0,
+    "class_weight": "balanced",
+    "seed": 42
+  },
+  "train_time_seconds": 0.9,
+  "val_metrics": {
+    "accuracy": 0.8769,
+    "macro_precision": 0.8762,
+    "macro_recall": 0.8778,
+    "macro_f1": 0.8766,
+    "roc_auc": 0.9498,
+    "pr_auc": 0.9572,
+    "confusion_matrix": [
+      [
+        1745,
+        215
+      ],
+      [
+        305,
+        1959
+      ]
+    ],
+    "per_class": {
+      "informative": {
+        "precision": 0.8512,
+        "recall": 0.8903,
+        "f1": 0.8703,
+        "support": 1960
+      },
+      "clickbait": {
+        "precision": 0.9011,
+        "recall": 0.8653,
+        "f1": 0.8828,
+        "support": 2264
+      }
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.8657,
+    "macro_precision": 0.8648,
+    "macro_recall": 0.8661,
+    "macro_f1": 0.8653,
+    "roc_auc": 0.9449,
+    "pr_auc": 0.9532,
+    "confusion_matrix": [
+      [
+        1708,
+        251
+      ],
+      [
+        316,
+        1947
+      ]
+    ],
+    "per_class": {
+      "informative": {
+        "precision": 0.8439,
+        "recall": 0.8719,
+        "f1": 0.8576,
+        "support": 1959
+      },
+      "clickbait": {
+        "precision": 0.8858,
+        "recall": 0.8604,
+        "f1": 0.8729,
+        "support": 2263
+      }
+    }
+  },
+  "test_per_source": {
+    "diken": {
+      "count": 721,
+      "true_label": 0,
+      "accuracy": 0.8322
+    },
+    "evrensel": {
+      "count": 1238,
+      "true_label": 0,
+      "accuracy": 0.895
+    },
+    "limon": {
+      "count": 2089,
+      "true_label": 1,
+      "accuracy": 0.8612
+    },
+    "spoiler": {
+      "count": 174,
+      "true_label": 1,
+      "accuracy": 0.8506
+    }
+  },
+  "interpretability": {
+    "top_clickbait_ngrams": [
+      {
+        "feature": "işte",
+        "weight": 9.942
+      },
+      {
+        "feature": "sondakika",
+        "weight": 9.7382
+      },
+      {
+        "feature": "flaş",
+        "weight": 9.3488
+      },
+      {
+        "feature": "açıkladı",
+        "weight": 8.5421
+      },
+      {
+        "feature": "dikkat",
+        "weight": 7.0415
+      },
+      {
+        "feature": "açıklama",
+        "weight": 6.5076
+      },
+      {
+        "feature": "ünlü",
+        "weight": 6.4996
+      },
+      {
+        "feature": "belli oldu",
+        "weight": 6.2917
+      },
+      {
+        "feature": "şok",
+        "weight": 6.2539
+      },
+      {
+        "feature": "bakın",
+        "weight": 6.2441
+      },
+      {
+        "feature": "açıklaması",
+        "weight": 6.2313
+      },
+      {
+        "feature": "gelişme",
+        "weight": 5.6634
+      },
+      {
+        "feature": "olay",
+        "weight": 5.6597
+      },
+      {
+        "feature": "mi",
+        "weight": 5.3763
+      },
+      {
+        "feature": "medyatava",
+        "weight": 5.3435
+      }
+    ],
+    "top_informative_ngrams": [
+      {
+        "feature": "yazdı",
+        "weight": -8.1309
+      },
+      {
+        "feature": "barış",
+        "weight": -6.9861
+      },
+      {
+        "feature": "diken",
+        "weight": -6.7153
+      },
+      {
+        "feature": "ışid",
+        "weight": -6.0916
+      },
+      {
+        "feature": "hdp",
+        "weight": -5.5376
+      },
+      {
+        "feature": "cizre",
+        "weight": -5.5001
+      },
+      {
+        "feature": "demirtaş",
+        "weight": -4.8007
+      },
+      {
+        "feature": "ince",
+        "weight": -4.7853
+      },
+      {
+        "feature": "evrensel",
+        "weight": -4.7718
+      },
+      {
+        "feature": "sarraf",
+        "weight": -4.6197
+      },
+      {
+        "feature": "suruç",
+        "weight": -4.4829
+      },
+      {
+        "feature": "akp",
+        "weight": -4.4776
+      },
+      {
+        "feature": "erdoğan",
+        "weight": -4.3564
+      },
+      {
+        "feature": "yazısı",
+        "weight": -4.2527
+      },
+      {
+        "feature": "seçim",
+        "weight": -4.1402
+      }
+    ]
+  }
+}

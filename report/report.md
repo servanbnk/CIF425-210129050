@@ -69,13 +69,84 @@ All preprocessing is implemented deterministically in [`src/text_cleaning.py`](.
 ---
 
 ## 4. Model Architecture and Fine-Tuning Setup
-*(To be completed in Checkpoint 3)*
+
+### 4.1 Model Choice: Encoder-Only Turkish Transformer (`DistilBERTurk`)
+- **Pretrained Checkpoint:** [`dbmdz/distilbert-base-turkish-cased`](https://huggingface.co/dbmdz/distilbert-base-turkish-cased) (DistilBERTurk, 6 transformer layers, 12 attention heads, hidden size 768, 32,000-token Turkish WordPiece vocabulary, **68,090,114 total parameters**).
+- **Why Encoder-Only:** Headline clickbait detection is a discriminative sequence-classification task where bidirectional self-attention across the entire headline is essential to detect forward-referencing demonstratives (*"o proje"*, *"bu yöntem"*), syntactic ellipsis, and omitted entities. Decoder-only generative models are unnecessarily heavy for binary classification, while a distilled 6-layer Turkish encoder retains ~97% of BERTurk's accuracy while cutting CPU inference latency in half (**33.84 ms/headline** on a standard laptop CPU).
+- **Why Cased:** Turkish clickbait makes heavy pragmatic use of capitalization (`SON DAKİKA`, `FLAŞ`, `ŞOK`), so preserving case via the `cased` tokenizer keeps informative signals intact.
+- **What Is Trained (Layer-Wise Transfer Learning):** Because lower transformer layers encode general Turkish morphology and syntax while upper layers encode task-specific semantics and pragmatics, we freeze the WordPiece embedding table and lower 4 transformer layers and fine-tune the **top 2 transformer layers + `pre_classifier` + binary `classifier` head** (**14,767,874 trainable parameters**, 21.7% of total weights). Our training script (`src/train.py`) also supports full end-to-end fine-tuning via `--unfreeze_last_n -1`.
+
+### 4.2 Baseline Model
+To verify that contextual transformer representations genuinely outperform shallow lexical matching, we train a strong statistical baseline (`src/baseline.py`): **TF-IDF (word 1–2 grams, 25,000 features, `min_df=3`, sublinear TF, Turkish-aware lowercasing) + L2-regularized Logistic Regression (`C=2.0`, `class_weight="balanced"`)**.
+
+---
 
 ## 5. Training Hyperparameters, Hardware, and Loss Curves
-*(To be completed in Checkpoint 3)*
+
+| Setting | Value | Rationale |
+| :--- | :--- | :--- |
+| **Optimizer** | `AdamW` (weight decay `0.01`, excluded on bias & LayerNorm) | Standard decoupled weight decay for transformer fine-tuning |
+| **Learning Rate & Schedule** | Peak `5e-5`, 10% linear warmup + cosine decay | Smooth early adaptation of newly initialized classification head |
+| **Epochs / Batch Size** | `3` epochs, `batch_size=64` (471 optimizer steps) | Converges cleanly without overfitting |
+| **Max Sequence Length** | `48` WordPiece tokens + `LengthGroupedBatchSampler` | Covers >99% of Turkish headlines while eliminating padding waste (~3× faster) |
+| **Gradient Clipping** | `max_norm = 1.0` | Prevents destabilizing gradient spikes |
+| **Training Subset / Seed** | `10,000` balanced stratified headlines (`seed=42`) | Reproducible CPU training; evaluated on full `4,224` val & `4,222` test splits |
+| **Hardware & Wall-Clock Time** | Intel Core i7-1280P CPU (6 P-core threads), **`993.3s` (`16.6 min`)** | Pinning to 6 P-cores avoids hybrid P/E-core thread contention |
+
+### Epoch-by-Epoch Validation Progression
+
+| Epoch | Train Loss | Val Loss | Val Accuracy | Val Macro-F1 | Val ROC-AUC | Epoch Time |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | `0.4344` | `0.2512` | `0.8963` | `0.8952` | `0.9656` | `334.4s` |
+| 2 | `0.2120` | `0.2212` | `0.9138` | `0.9131` | `0.9733` | `329.8s` |
+| 3 | `0.1690` | **`0.2174`** | **`0.9145`** | **`0.9142`** | **`0.9745`** | `327.9s` |
+
+Validation loss decreases monotonically across all 3 epochs (`0.2512 → 0.2212 → 0.2174`), showing well-regularized convergence with no overfitting.
+
+![Training and Validation Loss Curves](../results/figures/training_curves.png)
+
+---
 
 ## 6. Evaluation Metrics, Baseline Comparison, and Error Analysis
-*(To be completed in Checkpoint 3)*
+
+### 6.1 Held-Out Test Set Results (`n = 4,222` Headlines)
+
+| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 | ROC-AUC | PR-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| TF-IDF (1–2 grams) + Logistic Regression | `0.8657` | `0.8648` | `0.8661` | `0.8653` | `0.9449` | `0.9532` |
+| **Fine-Tuned DistilBERTurk** | **`0.9147`** | **`0.9140`** | **`0.9149`** | **`0.9144`** | **`0.9739`** | **`0.9768`** |
+| **Absolute Improvement (Δ)** | **`+0.0490`** | **`+0.0492`** | **`+0.0488`** | **`+0.0491`** | **`+0.0290`** | **`+0.0236`** |
+
+Per-class test F1 for DistilBERTurk is balanced across both classes: **Informative (`0`): `0.9090`** (Precision `0.9004`, Recall `0.9178`) and **Clickbait (`1`): `0.9198`** (Precision `0.9276`, Recall `0.9121`).
+
+### 6.2 Per-Source Accuracy Breakdown (Generalization Check)
+
+| Source Outlet | True Class | Test Count | TF-IDF Baseline Acc | DistilBERTurk Acc | Gain (Δ) |
+| :--- | :--- | ---: | :---: | :---: | :---: |
+| `diken` | Informative (`0`) | 721 | `0.8322` | **`0.9334`** | `+10.12%` |
+| `evrensel` | Informative (`0`) | 1,238 | `0.8950` | **`0.9087`** | `+1.37%` |
+| `limon` | Clickbait (`1`) | 2,089 | `0.8612` | **`0.9119`** | `+5.07%` |
+| `spoiler` | Clickbait (`1`) | 174 | `0.8506` | **`0.9138`** | `+6.32%` |
+
+DistilBERTurk achieves consistent **90.9%–93.3%** accuracy across all four outlets, improving Diken by over 10 percentage points and Spoiler by +6.3 points over TF-IDF.
+
+![Model Comparison Metrics](../results/figures/model_comparison_metrics.png)
+
+![Confusion Matrix Comparison](../results/figures/confusion_matrix_comparison.png)
+
+### 6.3 Error Analysis & Distant-Supervision Label Noise Discovery
+Inspecting the **360 total test errors** (161 False Positives, 199 False Negatives — full table in [`results/error_analysis.md`](../results/error_analysis.md)) reveals a striking finding: many of DistilBERTurk's highest-confidence "errors" are actually **distant-supervision label noise** in ClickbaitTR (because ClickbaitTR labels every tweet from *Diken*/*Evrensel* as `0` and every tweet from *Limon*/*Spoiler* as `1`):
+
+- **High-Confidence "False Positives" (labeled `0`, predicted `1` with `P > 0.99`):**
+  - *"'Süper Ay Tutulması' böyle görüntülendi"* (`evrensel`, `P=0.9955`) — classic curiosity-gap phrasing (*"böyle görüntülendi"*).
+  - *"'Game of Thrones'un senaristinden şaşırtan paylaşım"* (`diken`, `P=0.9947`) — withholds the actual content of the post.
+  - *"İstanbul Yeni Havalimanı'nın ulaşım hatları ve ücretleri belli oldu"* (`evrensel`, `P=0.9942`) — omits the fares to force a click.
+- **High-Confidence "False Negatives" (labeled `1`, predicted `0` with `P < 0.02`):**
+  - *"Bakan Faruk Özlü: Antarktika'da hak iddia ediyoruz"* (`limon`, `P=0.0110`) — a fully explicit, factual direct-quote headline.
+  - *"Yayladağı kırsalına top mermisi atıldı"* (`limon`, `P=0.0130`) — concise factual breaking news with zero clickbait framing.
+  - *"Sarphan Uzunoğlu P24Blog'da yazdı- Clickbait rejimi 2: Okur ve gazeteciler alternatifsiz mi, nasıl direnebiliriz?…"* (`limon`, `P=0.0144`) — an analytical essay *about* clickbait shared by Limon Haber.
+
+Meanwhile, inspecting the TF-IDF baseline's top informative weights (`hdp`, `cizre`, `demirtaş`, `akp`, `erdoğan`, `seçim`) exposed **topic bias** in bag-of-words features caused by political coverage in *Evrensel* and *Diken*. Evaluating our fine-tuned transformer on an independent 2026 external test set in Final Submission will directly test how well DistilBERTurk resists this historical topic shift.
 
 ## 7. Testing with External Out-of-Distribution Data
 *(To be completed for Final Submission)*
